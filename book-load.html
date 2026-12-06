@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book a Load | Dispatch</title>
+<meta name="description" content="Book a load with Dispatch. Fill in your driver and truck details and get connected with verified shippers.">
+<style>
+:root{--navy:#0d1424;--ink:#111a2e;--yel:#fbc531;--yel-d:#f2b705;--mut:#6c7690;--line:#dfe3f3;--bg:#eef0f6;--bad:#d93636;--grn:#079a2c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%;position:relative;overflow-x:hidden}
+/* hero */
+.hero{position:relative;background:linear-gradient(115deg,#0b1120 0%,#141d33 60%,#0b1120);color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) 22px 84px;min-height:290px;overflow:hidden}
+.hero img{position:absolute;right:-4%;top:64px;width:min(56%,560px);height:auto;max-width:none;-webkit-mask-image:linear-gradient(to left,#000 62%,transparent);mask-image:linear-gradient(to left,#000 62%,transparent);opacity:.95;z-index:1}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(11,17,32,.92) 0 34%,rgba(11,17,32,0) 72%);pointer-events:none}
+@media(min-width:900px){.hero img{right:calc(50% - 520px);top:40px}}
+.hero .in{position:relative;z-index:3;max-width:860px;margin:0 auto}
+.back{display:inline-block;color:#fff;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:8px 14px;border:1px solid rgba(255,255,255,.28);border-radius:999px;margin-bottom:26px;background:rgba(0,0,0,.25)}
+.back:hover{background:var(--yel);color:var(--navy);border-color:var(--yel)}
+.hero .bar1{display:block;width:58px;height:5px;background:var(--yel);border-radius:3px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(34px,8.6vw,56px);line-height:1.02;letter-spacing:-1.5px;font-weight:800}
+h1 span{color:var(--yel)}
+.hero p{margin:14px 0 0;color:#d9deea;font-size:clamp(14px,3.6vw,18px);line-height:1.45;max-width:min(340px,56%)}
+/* card */
+.card{position:relative;z-index:3;max-width:860px;margin:-52px auto 0;background:#fcfcfe;border-radius:30px;padding:26px 22px 24px;box-shadow:0 18px 50px rgba(13,20,36,.18);width:calc(100% - 28px)}
+.sel{display:flex;gap:14px;align-items:center;background:#fff8e1;border:1px solid #f3de9a;border-left:6px solid var(--yel);border-radius:14px;padding:13px 16px;margin-bottom:22px}
+.sel[hidden],.notice[hidden],.fine[hidden]{display:none}
+.sel small{display:block;color:var(--mut);font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+.sel b{display:block;font-size:18px;margin:2px 0}
+.sel span{font-size:14px;color:#46506a}
+.notice{background:#fdecec;border:1px solid #f3c1c1;color:#8f2a2a;border-radius:14px;padding:13px 16px;margin-bottom:18px;font-size:14px;line-height:1.5}
+.notice a{color:inherit;font-weight:800}
+.sec{display:flex;align-items:center;gap:14px;margin:6px 0 16px}
+.sec+.g{margin-bottom:6px}
+.sic{flex:none;width:54px;height:54px;border-radius:50%;background:#e8eaf2;display:grid;place-items:center;color:var(--ink)}
+.sic svg{width:26px;height:26px;fill:var(--ink)}
+.sec h2{margin:0;font-size:21px;letter-spacing:-.3px}
+.sec p{margin:2px 0 0;color:var(--mut);font-size:14px}
+hr{border:0;border-top:1px solid #e6e8f1;margin:24px 0 18px}
+.g{display:grid;grid-template-columns:1fr;gap:18px 20px}
+@media(min-width:560px){.g{grid-template-columns:1fr 1fr}.card{padding:30px 30px 26px}.g .full{grid-column:1/-1}}
+label.l{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;margin-bottom:8px}
+label.l svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+label.l i{color:var(--bad);font-style:normal}
+.in-f{width:100%;height:54px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:0 16px;font:inherit;font-size:17px;color:var(--ink);appearance:none;-webkit-appearance:none}
+select.in-f{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23111a2e' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:44px}
+.in-f::placeholder{color:#9aa3bb}
+.in-f:focus{outline:0;border-color:var(--yel-d);box-shadow:0 0 0 4px rgba(251,197,49,.28)}
+.in-f.bad,.up.bad{border-color:var(--bad)}
+.fe{display:block;color:var(--bad);font-size:13px;font-weight:600;margin-top:6px;min-height:0}
+.hint{display:block;color:var(--mut);font-size:12.5px;margin-top:6px}
+/* driver type */
+.seg{display:flex;gap:12px;flex-wrap:wrap}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg .p{display:flex;align-items:center;gap:12px;height:54px;padding:0 20px;border-radius:999px;background:#e9ebf3;font-weight:700;font-size:17px;border:2px solid transparent}
+.seg .p svg{width:24px;height:24px;fill:var(--ink)}
+.seg .ck{display:none;width:26px;height:26px;border-radius:50%;background:var(--ink);place-items:center;margin-left:8px}
+.seg .ck svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.seg input:checked+.p{background:var(--yel);border-color:var(--yel-d)}
+.seg input:checked+.p .ck{display:grid}
+.seg input:focus-visible+.p{outline:3px solid #1f6feb;outline-offset:2px}
+/* upload */
+.up{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;border:2px dashed #c9cfe3;border-radius:14px;background:#fff;min-height:64px;padding:10px 16px;cursor:pointer;position:relative}
+.up:hover{border-color:var(--yel-d)}
+.up input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.up svg{flex:none;width:34px;height:34px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.up b{display:block;font-size:15px}.up small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;word-break:break-all}
+.up.has{border-style:solid;border-color:var(--grn);background:#f2fbf4}
+/* submit */
+.go{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:62px;margin-top:26px;border:0;border-radius:999px;background:var(--yel);color:var(--ink);font:inherit;font-weight:800;font-size:20px;cursor:pointer;box-shadow:0 8px 20px rgba(242,183,5,.45)}
+.go:hover{background:var(--yel-d)}
+.go:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.go svg{width:26px;height:26px;fill:var(--ink)}
+.go svg.ch{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+.fine{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 0;line-height:1.5}
+/* done */
+#done{text-align:center;padding:10px 4px 6px}
+#done[hidden]{display:none}
+.ok{width:74px;height:74px;border-radius:50%;background:#e3f6e9;display:grid;place-items:center;margin:0 auto 14px}
+.ok svg{width:38px;height:38px;fill:none;stroke:var(--grn);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#done h2{margin:0 0 6px;font-size:26px}
+#done p{margin:0 auto 14px;max-width:480px;color:#46506a;line-height:1.55}
+.ref{display:inline-block;background:var(--ink);color:var(--yel);font-weight:800;letter-spacing:2px;padding:9px 18px;border-radius:999px;margin-bottom:20px}
+.wa,.sh{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:440px;margin:10px auto 0;height:58px;border-radius:999px;font:inherit;font-weight:800;font-size:17px;text-decoration:none;border:0;cursor:pointer}
+.wa{background:#25d366;color:#06361a}
+.sh{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.wa[hidden],.sh[hidden]{display:none}
+.lk{display:inline-block;margin:18px 10px 0;background:none;border:0;color:#2a4fb8;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:underline}
+/* trust strip */
+.trust{max-width:860px;width:calc(100% - 28px);margin:18px auto 0;background:#f4f5fa;border-radius:24px;padding:16px 10px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px 4px;position:relative;z-index:2}
+@media(min-width:640px){.trust{grid-template-columns:repeat(4,1fr)}}
+.trust div{display:flex;align-items:center;gap:12px;padding:0 14px;font-weight:600;font-size:14px;line-height:1.25}
+.trust div+div{border-left:1px solid #dcdfec}
+@media(max-width:639px){.trust div:nth-child(3){border-left:0}}
+.trust svg{flex:none;width:34px;height:34px;fill:var(--ink)}
+footer{position:relative;z-index:1;text-align:center;color:#7c86a0;font-size:12px;padding:26px 16px 40px}
+.stripe{position:absolute;left:0;bottom:0;width:84px;height:84px;pointer-events:none;background:linear-gradient(to top right,var(--navy) 0 50%,var(--yel) 50% 68%,transparent 68%);z-index:0}
+</style>
+<style id="authhide">html{visibility:hidden}</style><script type="module" src="guard.js"></script>
+</head>
+<body>
+
+<header class="hero">
+  <img src="images/dispatch-truck.jpg" alt="" width="1156" height="486">
+  <div class="in">
+    <a class="back" id="back" href="loads-local.html">&larr; Back to loads</a>
+    <span class="bar1"></span>
+    <h1>Book a <span>Load</span></h1>
+    <p>Fill in the details below to book a load and get connected with verified shippers.</p>
+  </div>
+</header>
+
+<main class="card" id="card">
+  <div class="notice" id="notice" hidden></div>
+  <div class="sel" id="sel" hidden>
+    <div><small>You are booking</small><b id="selT"></b><span id="selS"></span></div>
+  </div>
+
+  <form id="f" novalidate autocomplete="on">
+    <div class="sec"><div class="sic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.2 8.5-7.2s8.5 2.6 8.5 7.2z"/></svg></div>
+      <div><h2>Driver Information</h2><p>Provide your personal and vehicle details</p></div></div>
+    <div class="g">
+      <div><label class="l" for="name"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#111a2e"/></svg>Driver Name <i>*</i></label>
+        <input class="in-f" id="name" name="name" autocomplete="name" placeholder="Full name"><span class="fe" id="e-name"></span></div>
+      <div><label class="l" for="trucks"><svg viewBox="0 0 24 24"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7z"/><circle cx="6.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg>Number of Trucks <i>*</i></label>
+        <select class="in-f" id="trucks" name="trucks"></select></div>
+      <div class="full"><label class="l"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>Driver Type <i>*</i></label>
+        <div class="seg" role="radiogroup" aria-label="Driver type">
+          <label><input type="radio" name="dtype" value="Company" checked><span class="p"><svg viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v6h3a1 1 0 0 1 1 1v10zM8 7h2v2H8zm0 4h2v2H8zm0 4h2v2H8zm8-1h1v2h-1z"/></svg>Company<span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg></span></span></label>
+          <label><input type="radio" name="dtype" value="Independent Driver"><span class="p"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.2 8.5-7.2s8.5 2.6 8.5 7.2z"/></svg>Independent Driver<span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg></span></span></label>
+        </div></div>
+    </div>
+
+    <hr>
+    <div class="sec"><div class="sic"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></div>
+      <div><h2>Contact Details</h2><p>How we can reach you</p></div></div>
+    <div class="g">
+      <div><label class="l" for="phone"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" fill="#111a2e"/></svg>Phone Number <i>*</i></label>
+        <input class="in-f" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+260 97X XXX XXX"><span class="fe" id="e-phone"></span></div>
+      <div><label class="l" for="email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email Address <i>*</i></label>
+        <input class="in-f" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"><span class="fe" id="e-email"></span></div>
+    </div>
+
+    <hr>
+    <div class="sec"><div class="sic"><svg viewBox="0 0 24 24"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7z"/><circle cx="6.5" cy="17.5" r="2.2"/><circle cx="16.5" cy="17.5" r="2.2"/></svg></div>
+      <div><h2>Vehicle &amp; Documents</h2><p>Provide the necessary documents for verification</p></div></div>
+    <div class="g">
+      <div><label class="l" for="license"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 2-3 3-3s2.5 1 3 3M14 10h4M14 14h4"/></svg>License No <i>*</i></label>
+        <input class="in-f" id="license" name="license" autocomplete="off" placeholder="Driving licence number"><span class="fe" id="e-license"></span></div>
+      <div><label class="l" for="passport"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg>Passport No <i>*</i></label>
+        <input class="in-f" id="passport" name="passport" autocomplete="off" placeholder="Passport number"><span class="fe" id="e-passport"></span></div>
+      <div><label class="l" for="nrc"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M12.5 10h5M12.5 14h5M6 16h5"/></svg>NRC No <i>*</i></label>
+        <input class="in-f" id="nrc" name="nrc" autocomplete="off" placeholder="e.g. 123456/78/1"><span class="fe" id="e-nrc"></span></div>
+      <div><label class="l" for="ins"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Truck Insurance <i>*</i></label>
+        <div class="up" id="up"><input type="file" id="ins" name="ins" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+          <svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9"/><path d="M12 12v8M9 15l3-3 3 3"/></svg>
+          <div><b id="upT">Upload Insurance Document</b><small id="upS">PDF, JPG or PNG</small></div></div>
+        <span class="fe" id="e-ins"></span></div>
+      <div><label class="l" for="trailer"><svg viewBox="0 0 24 24"><path d="M2 7h14v8H2zM16 10h3l3 3v2h-6z"/><circle cx="6" cy="17.5" r="2"/><circle cx="18" cy="17.5" r="2"/></svg>Trailer Number <i>*</i></label>
+        <input class="in-f" id="trailer" name="trailer" autocomplete="off" placeholder="e.g. TR-001, or write none"><span class="hint" id="trHint" hidden>More than one truck? List every trailer number, separated by commas.</span><span class="fe" id="e-trailer"></span></div>
+      <div><label class="l" for="ttype"><svg viewBox="0 0 24 24"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7z"/><circle cx="6.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg>Type of Truck <i>*</i></label>
+        <input class="in-f" id="ttype" name="ttype" autocomplete="off" placeholder="e.g. 30 Tonne Truck"><span class="fe" id="e-ttype"></span></div>
+    </div>
+
+    <button class="go" id="go" type="submit"><svg viewBox="0 0 24 24"><path d="M21 3L3 11l7 2.5L12.5 21z"/></svg>Submit Booking Request<svg class="ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <p class="fine" id="fine">Next you will send these details to Dispatch on WhatsApp to confirm the booking.</p>
+  </form>
+
+  <section id="done" hidden aria-live="polite">
+    <div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg></div>
+    <h2>Almost done</h2>
+    <p>Your booking request is ready. <b>Tap the green button and press Send in WhatsApp.</b> Your booking is only confirmed once Dispatch receives that message.</p>
+    <div class="ref" id="ref"></div>
+    <a class="wa" id="wa" href="#" target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.1-.2-1.2-1.6-1.2-3s.8-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>Send booking on WhatsApp</a>
+    <button class="sh" id="sh" type="button" hidden>Send insurance document</button>
+    <p class="fine" id="shNote" hidden>Then, in the same WhatsApp chat, attach your insurance document using the paperclip.</p>
+    <button class="lk" id="edit" type="button">Edit details</button><a class="lk" id="more" href="loads-local.html">Back to loads</a>
+  </section>
+</main>
+
+<div class="trust" aria-label="Why Dispatch">
+  <div><svg viewBox="0 0 24 24"><path d="M12 2l9 3.2V12c0 5.2-3.7 8.8-9 10-5.3-1.2-9-4.8-9-10V5.2zM8 12l3 3 5-6" fill="none" stroke="#111a2e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified<br>Transporters</div>
+  <div><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Fast Booking<br>Process</div>
+  <div><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6zM16 14c3 0 5 1.6 5.5 5H17z"/></svg>Trusted by<br>Shippers</div>
+  <div><svg viewBox="0 0 24 24"><rect x="3" y="12" width="4.5" height="9" rx="1"/><rect x="9.8" y="6" width="4.5" height="15" rx="1"/><rect x="16.5" y="9" width="4.5" height="12" rx="1"/></svg>Grow Your<br>Business</div>
+</div>
+<footer>© 2026 DISPATCH. All rights reserved.</footer>
+<div class="stripe" aria-hidden="true"></div>
+
+<script src="loads-data.js"></script>
+<script src="site-data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var WA = "260958167213";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s); }
+
+  /* ---------- which load? ---------- */
+  var id = new URLSearchParams(location.search).get("id");
+  var load = null;
+  var notice = $("notice"), go = $("go");
+  function initLoad() {
+  if (load) {
+    $("selT").textContent = load.cargo + " \u00b7 " + load.from + " \u2192 " + load.to;
+    $("selS").textContent = [load.tonnes ? load.tonnes + " Tonnes" : load.truck, load.rate, load.payment ? load.payment + " payment" : ""].filter(Boolean).join(" \u00b7 ");
+    $("sel").hidden = false;
+    var back = load.region === "outside" ? "loads-outside.html" : "loads-local.html";
+    $("back").href = back; $("more").href = back;
+    if ((load.status || "Open") !== "Open") {
+      notice.innerHTML = "This load is no longer available. Please <a href=\"" + back + "\">choose another load</a>.";
+      notice.hidden = false; go.disabled = true;
+    }
+  } else {
+    notice.innerHTML = "No load selected. You can still send your details, or <a href=\"loads-local.html\">pick a local load</a> / <a href=\"loads-outside.html\">an outside load</a> first.";
+    notice.hidden = false;
+  }
+
+  }
+  (window.dispatchLoad ? dispatchLoad(["loads"]) : Promise.resolve()).then(function () { load = (window.DISPATCH_LOADS || []).filter(function (l) { return l.id === id; })[0]; initLoad(); });
+
+  /* ---------- trucks select ---------- */
+  var tr = $("trucks");
+  for (var n = 1; n <= 10; n++) { var o = document.createElement("option"); o.value = n; o.textContent = n + (n > 1 ? " Trucks" : " Truck"); tr.appendChild(o); }
+  tr.addEventListener("change", function () { $("trHint").hidden = +tr.value < 2; });
+
+  /* ---------- insurance file ---------- */
+  var file = null, up = $("up"), ins = $("ins");
+  ins.addEventListener("change", function () {
+    var f = ins.files && ins.files[0]; $("e-ins").textContent = ""; up.classList.remove("bad");
+    if (!f) { file = null; up.classList.remove("has"); $("upT").textContent = "Upload Insurance Document"; $("upS").textContent = "PDF, JPG or PNG"; return; }
+    var okType = /\.(pdf|jpe?g|png)$/i.test(f.name) || /^(application\/pdf|image\/(jpeg|png))$/.test(f.type);
+    if (!okType) { ins.value = ""; file = null; return fail("ins", "Please choose a PDF, JPG or PNG file."); }
+    if (f.size > 10 * 1024 * 1024) { ins.value = ""; file = null; return fail("ins", "That file is too big (maximum 10 MB)."); }
+    file = f; up.classList.add("has"); $("upT").textContent = "Insurance attached"; $("upS").textContent = f.name;
+  });
+
+  /* ---------- validation ---------- */
+  function fail(k, msg) { $("e-" + k).textContent = msg; var el = k === "ins" ? up : $(k); el.classList.add("bad"); return false; }
+  function clear(k) { $("e-" + k).textContent = ""; (k === "ins" ? up : $(k)).classList.remove("bad"); }
+  ["name", "phone", "email", "license", "passport", "nrc", "trailer", "ttype"].forEach(function (k) { $(k).addEventListener("input", function () { clear(k); }); });
+
+  function validate() {
+    var bad = [], v = function (k) { return $(k).value.trim(); };
+    ["name", "phone", "email", "license", "passport", "nrc", "trailer", "ttype"].forEach(clear); clear("ins");
+    if (!v("name")) bad.push(fail("name", "Enter the driver name.") || "name");
+    if (v("phone").replace(/\D/g, "").length < 9) bad.push(fail("phone", "Enter a valid phone number.") || "phone");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email"))) bad.push(fail("email", "Enter a valid email address.") || "email");
+    if (!v("license")) bad.push(fail("license", "Enter your licence number.") || "license");
+    if (!v("passport")) bad.push(fail("passport", "Enter your passport number.") || "passport");
+    if (!v("nrc")) bad.push(fail("nrc", "Enter your NRC number.") || "nrc");
+    if (!file) bad.push(fail("ins", "Please upload your truck insurance.") || "ins");
+    if (!v("trailer")) bad.push(fail("trailer", "Enter the trailer number, or write none.") || "trailer");
+    if (!v("ttype")) bad.push(fail("ttype", "Enter the type of truck.") || "ttype");
+    if (bad.length) { var first = bad[0] === "ins" ? up : $(bad[0]); first.scrollIntoView({ behavior: "smooth", block: "center" }); if (bad[0] !== "ins") first.focus(); }
+    return !bad.length;
+  }
+
+  /* ---------- submit -> WhatsApp ---------- */
+  function ref() { var c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; for (var i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return "DSP-" + s; }
+  $("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (go.disabled || !validate()) return;
+    var r = ref(), v = function (k) { return $(k).value.trim(); }, type = document.querySelector('input[name="dtype"]:checked').value;
+    var m = "BOOKING REQUEST " + r + "\n" +
+      (load ? "Load: " + load.cargo + " | " + load.from + " to " + load.to + " | " + load.rate + (load.tonnes ? " | " + load.tonnes + " Tonnes" : "") + " (" + load.id + ")\n" : "Load: not selected\n") +
+      "\nDriver: " + v("name") + " (" + type + ")\nTrucks: " + tr.value +
+      "\nPhone: " + v("phone") + "\nEmail: " + v("email") +
+      "\nLicense No: " + v("license") + "\nPassport No: " + v("passport") + "\nNRC No: " + v("nrc") +
+      "\nTrailer No: " + v("trailer") + "\nType of truck: " + v("ttype") +
+      "\nInsurance: " + file.name + " (attached next)";
+    $("ref").textContent = r;
+    $("wa").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(m);
+    var canShare = false;
+    try { canShare = !!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] })); } catch (x) {}
+    $("sh").hidden = !canShare; $("shNote").hidden = canShare;
+    $("sh").onclick = function () { navigator.share({ files: [file], title: "Insurance " + r, text: "Insurance document for booking " + r }).catch(function () {}); };
+    $("f").hidden = true; $("sel").hidden = true; notice.hidden = true; $("done").hidden = false;
+    $("done").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("edit").addEventListener("click", function () {
+    $("done").hidden = true; $("f").hidden = false; if (load) $("sel").hidden = false; $("f").scrollIntoView({ behavior: "smooth" });
+  });
+})();
+</script>
+</body></html>
