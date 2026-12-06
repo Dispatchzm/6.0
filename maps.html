@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps | Dispatch Trip Planner</title>
+<meta name="description" content="Plan your truck route in Zambia: see distance, fuel, toll gates and driving time before you load.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--blue:#3b78f2;--blue-d:#2f64d3;--ink:#16202e;--mute:#6b7685;--line:#e6eaf2;--bg:#f5f7fb;--navy:#142438;--gold:#f0b64b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+a{color:inherit}
+/* top bar */
+.bar{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:3px;text-decoration:none;font-size:15px}
+.brand b{color:var(--gold)}
+.bar nav{display:flex;gap:22px;flex-wrap:wrap}
+.bar nav a{text-decoration:none;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+.bar nav a:hover,.bar nav a.on{opacity:1;color:var(--gold)}
+/* page */
+.wrap{max-width:1180px;margin:0 auto;padding:26px 18px 60px}
+.eyebrow{color:var(--blue);font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+h1{margin:6px 0 6px;font-size:30px;line-height:1.15}
+.sub{color:var(--mute);margin:0 0 22px;max-width:640px;line-height:1.5}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 16px rgba(20,36,56,.06)}
+/* controls */
+.controls{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:stretch}
+.field{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:74px}
+.field .ico{flex:none;width:30px;display:grid;place-items:center;color:var(--blue)}
+.fin{flex:1;min-width:0}
+.fin label{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.fin input{width:100%;border:0;outline:0;padding:0;font:inherit;font-size:18px;font-weight:700;color:var(--ink);background:transparent;text-overflow:ellipsis}
+.fin input::placeholder{color:#a3acba;font-weight:600}
+.chev{flex:none;border:0;background:none;cursor:pointer;color:#333;padding:6px;border-radius:8px;display:grid;place-items:center}
+.chev:hover{background:#f0f3f9}
+.list{position:absolute;z-index:900;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(20,36,56,.16);max-height:260px;overflow:auto}
+.list[hidden]{display:none}
+.list li{padding:10px 12px;border-radius:9px;cursor:pointer;font-size:15px}
+.list li:hover{background:#eef3ff}
+.go{display:flex;align-items:center;justify-content:center;gap:12px;border:0;cursor:pointer;background:var(--blue);color:#fff;font:inherit;font-size:18px;font-weight:700;padding:0 34px;border-radius:18px;box-shadow:0 6px 18px rgba(59,120,242,.35);min-height:74px}
+.go:hover{background:var(--blue-d)}
+.go:disabled{opacity:.7;cursor:wait}
+/* settings */
+details.settings{margin-top:14px;padding:0}
+details.settings summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+details.settings summary::-webkit-details-marker{display:none}
+details.settings summary span{color:var(--mute);font-weight:600;font-size:13px}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:0 18px 18px}
+.sgrid label{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.sgrid input[type=number],.sgrid select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;padding-top:22px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+/* main grid */
+.main{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-top:18px}
+.mapcard{position:relative;overflow:hidden;min-height:560px}
+#map{position:absolute;inset:0;background:#e9eef3}
+.locate{position:absolute;z-index:500;left:14px;top:14px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 14px rgba(20,36,56,.22);cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.stats{display:grid;gap:14px;align-content:start}
+.stat{display:flex;align-items:center;gap:18px;padding:18px 20px}
+.badge{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+.b-blue{background:#e7efff;color:var(--blue)}.b-green{background:#e3f6e9;color:#2f9e55}.b-amber{background:#fdf0d4;color:#c98a14}.b-purple{background:#ece8ff;color:#5b4bd6}
+.stat .lbl{font-size:15px;color:#2a3442}
+.stat .val{font-size:34px;font-weight:800;line-height:1.1;margin-top:2px}
+.stat .small{font-size:13px;color:var(--mute);margin-top:3px}
+.split{display:grid;grid-template-columns:1fr 1fr;flex:1;align-items:center}
+.split>div+div{border-left:1px solid var(--line);padding-left:20px}
+.split .val{font-size:30px}
+.total{padding:16px 20px;background:var(--navy);color:#fff;border-radius:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.total b{font-size:24px;color:var(--gold)}
+.share{display:block;text-align:center;text-decoration:none;font-weight:800;padding:14px;border-radius:14px;background:#25d366;color:#fff}
+.share[hidden]{display:none}
+/* lists + notes */
+.panel{margin-top:18px;padding:18px 20px}
+.panel h2{margin:0 0 10px;font-size:18px}
+.tolls{list-style:none;margin:0;padding:0}
+.tolls li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.tolls li:first-child{border-top:0}
+.tolls .n{font-weight:700}
+.tolls .r{color:var(--mute);font-size:13px}
+.tolls .f{font-weight:800;white-space:nowrap}
+.note{margin:8px 0 0;font-size:13px;color:var(--mute);line-height:1.55}
+.warn{background:#fff7e6;border:1px solid #f4dba6;color:#7a5a10;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5;margin-top:10px}
+.warn[hidden]{display:none}
+.err{background:#fdecec;border:1px solid #f3c1c1;color:#8f2a2a;padding:12px 14px;border-radius:12px;font-size:14px;margin-top:14px}
+.err[hidden]{display:none}
+/* map bits */
+.leaflet-tooltip.chip{background:#fff;border:0;border-radius:11px;box-shadow:0 4px 14px rgba(20,36,56,.22);font:700 15px Inter,Arial,sans-serif;color:var(--ink);padding:7px 14px}
+.leaflet-tooltip.chip:before{display:none}
+.tollpin{width:24px;height:24px;border-radius:50%;background:#f59e0b;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);color:#fff;font:800 11px Arial;display:grid;place-items:center}
+.pin svg{filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+/* phones */
+@media(max-width:900px){
+  .controls{grid-template-columns:1fr}
+  .go{min-height:62px}
+  .main{grid-template-columns:1fr}
+  .mapcard{min-height:380px}
+  .sgrid{grid-template-columns:1fr 1fr}
+  h1{font-size:25px}
+  .stat .val{font-size:28px}
+  .badge{width:56px;height:56px}
+}
+@media(max-width:480px){.wrap{padding:18px 12px 50px}.bar{padding:12px 14px}.bar nav{gap:14px}.fin input{font-size:16px}.split .val{font-size:24px}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a class="brand" href="index.html">DISPA<b>T</b>CH</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a class="on" href="maps.html">Maps</a>
+    <a href="support.html">Support</a>
+  </nav>
+</div>
+
+<div class="wrap">
+  <div class="eyebrow">Trip planner</div>
+  <h1>Plan your route before you load</h1>
+  <p class="sub">Enter where you are loading and where you are offloading. See the distance, fuel, toll gates and driving time for your truck.</p>
+
+  <div class="controls">
+    <div class="card field" id="fromBox">
+      <span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg></span>
+      <div class="fin"><label for="from">From</label><input id="from" autocomplete="off" placeholder="Where are you loading?"></div>
+      <button class="chev" type="button" aria-label="Show places"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <ul class="list" hidden></ul>
+    </div>
+    <div class="card field" id="toBox">
+      <span class="ico" style="color:#1c2431"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3"/><path d="M5 4h14v10H5z"/><path d="M5 4h4.67v3.33H5zM14.33 4H19v3.33h-4.67zM9.67 7.33h4.66v3.34H9.67zM5 10.67h4.67V14H5zM14.33 10.67H19V14h-4.67z" fill="currentColor" stroke="none"/></svg></span>
+      <div class="fin"><label for="to">To</label><input id="to" autocomplete="off" placeholder="Where are you offloading?"></div>
+      <button class="chev" type="button" aria-label="Show places"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <ul class="list" hidden></ul>
+    </div>
+    <button class="go" id="go" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg><span id="goTxt">Calculate Route</span></button>
+  </div>
+
+  <details class="card settings" id="settings">
+    <summary>Truck &amp; fuel settings <span id="sumTxt"></span></summary>
+    <div class="sgrid">
+      <div><label for="truck">Truck type</label>
+        <select id="truck">
+          <option value="artic">Heavy truck + trailer (4+ axles)</option>
+          <option value="rigid">Medium rigid truck (6.5 t+)</option>
+          <option value="light">Light truck (3.5-6.5 t)</option>
+          <option value="bus">Bus (30+ seats)</option>
+          <option value="car">Car / pickup</option>
+        </select></div>
+      <div><label for="price">Diesel price (K/L)</label><input id="price" type="number" step="0.01" min="1" inputmode="decimal"></div>
+      <div><label for="cons">Fuel use (L/100 km)</label><input id="cons" type="number" step="0.5" min="1" inputmode="decimal"></div>
+      <div><label for="speed">Average speed (km/h)</label><input id="speed" type="number" step="1" min="20" max="110" inputmode="numeric"></div>
+      <label class="chk"><input id="round" type="checkbox"> Include return trip</label>
+    </div>
+  </details>
+
+  <div class="err" id="err" hidden></div>
+
+  <div class="main">
+    <div class="card mapcard">
+      <button class="locate" id="locate" type="button" aria-label="Use my location as the start"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg></button>
+      <div id="map"></div>
+    </div>
+
+    <div class="stats">
+      <div class="card stat">
+        <div class="badge b-blue"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8.5 21l2-18M15.5 21l-2-18"/><path d="M12 5v2.5M12 11v2.5M12 17v2.5"/></svg></div>
+        <div><div class="lbl">Total Distance</div><div class="val" id="dist">-</div></div>
+      </div>
+      <div class="card stat">
+        <div class="badge b-green"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M3 21h12"/><path d="M6 8h6"/><path d="M14 9h2a2 2 0 012 2v5a1.5 1.5 0 003 0V8l-3-3"/></svg></div>
+        <div><div class="lbl">Estimated Fuel</div><div class="val" id="fuel">-</div><div class="small" id="fuelNote"></div></div>
+      </div>
+      <div class="card stat">
+        <div class="badge b-amber"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8M20 21V8M2 8h20M2 13h20"/><path d="M8 13v8M12 13v8M16 13v8"/></svg></div>
+        <div class="split">
+          <div><div class="lbl">Toll Gates</div><div class="val" id="tollN">-</div></div>
+          <div><div class="lbl">Estimated Toll</div><div class="val" id="tollK">-</div></div>
+        </div>
+      </div>
+      <div class="card stat">
+        <div class="badge b-purple"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+        <div><div class="lbl">Travel Time</div><div class="val" id="time">-</div><div class="small">Driving only, no stops or border waits</div></div>
+      </div>
+      <div class="total" id="totalBox" hidden><span>Fuel + tolls</span><b id="total">-</b></div>
+      <a class="share" id="share" href="#" target="_blank" rel="noopener" hidden>Share this trip on WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="card panel" id="tollPanel" hidden>
+    <h2>Toll gates on this route</h2>
+    <ul class="tolls" id="tollList"></ul>
+    <div class="warn" id="warnBorder" hidden></div>
+  </div>
+
+  <div class="card panel">
+    <h2>How these numbers are worked out</h2>
+    <p class="note" id="notes"></p>
+  </div>
+</div>
+
+<noscript><p style="padding:20px;text-align:center">The trip planner needs JavaScript. Please turn it on in your browser.</p></noscript>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="tolls-data.js"></script>
+<script src="trip-logic.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.DISPATCH_DATA, T = window.TripLogic;
+
+  /* ---------- Places the driver can pick from (any other place is searched) ---------- */
+  var PLACES = [
+    ["Lusaka","Zambia","zm",-15.4167,28.2833],["Livingstone","Zambia","zm",-17.8419,25.8544],
+    ["Ndola","Zambia","zm",-12.9587,28.6366],["Kitwe","Zambia","zm",-12.8024,28.2132],
+    ["Chingola","Zambia","zm",-12.529,27.85],["Kapiri Mposhi","Zambia","zm",-13.9667,28.6833],
+    ["Kabwe","Zambia","zm",-14.4469,28.4464],["Kafue","Zambia","zm",-15.7667,28.1833],
+    ["Mazabuka","Zambia","zm",-15.8586,27.7536],["Monze","Zambia","zm",-16.28,27.48],
+    ["Choma","Zambia","zm",-16.8083,26.9833],["Kalomo","Zambia","zm",-17.0333,26.4833],
+    ["Chirundu","Zambia","zm",-16.0333,28.85],["Chongwe","Zambia","zm",-15.328,28.682],
+    ["Nyimba","Zambia","zm",-14.55,30.8167],["Petauke","Zambia","zm",-14.25,31.3333],
+    ["Katete","Zambia","zm",-14.0833,32.05],["Chipata","Zambia","zm",-13.6333,32.65],
+    ["Mkushi","Zambia","zm",-13.6167,29.4],["Serenje","Zambia","zm",-13.2333,30.2333],
+    ["Mpika","Zambia","zm",-11.8333,31.45],["Kasama","Zambia","zm",-10.2129,31.1808],
+    ["Chinsali","Zambia","zm",-10.55,32.0667],["Isoka","Zambia","zm",-10.1667,32.6333],
+    ["Nakonde","Zambia","zm",-9.3333,32.7667],["Mongu","Zambia","zm",-15.2478,23.1274],
+    ["Solwezi","Zambia","zm",-12.1833,26.4],["Kasumbalesa","Zambia","zm",-12.259,27.794],
+    ["Mufulira","Zambia","zm",-12.55,28.24],["Luanshya","Zambia","zm",-13.1367,28.4],
+    ["Kazungula","Zambia","zm",-17.7922,25.2675],
+    ["Harare","Zimbabwe","zw",-17.8292,31.0522],["Bulawayo","Zimbabwe","zw",-20.15,28.5833],
+    ["Victoria Falls","Zimbabwe","zw",-17.9243,25.8572],["Beitbridge","Zimbabwe","zw",-22.2167,30.0],
+    ["Gaborone","Botswana","bw",-24.6282,25.9231],["Francistown","Botswana","bw",-21.17,27.51],
+    ["Kasane","Botswana","bw",-17.8,25.15],["Windhoek","Namibia","na",-22.5609,17.0658],
+    ["Walvis Bay","Namibia","na",-22.9576,14.5053],["Johannesburg","South Africa","za",-26.2041,28.0473],
+    ["Pretoria","South Africa","za",-25.7479,28.2293],["Durban","South Africa","za",-29.8587,31.0218],
+    ["Cape Town","South Africa","za",-33.9249,18.4241],["Dar es Salaam","Tanzania","tz",-6.7924,39.2083],
+    ["Tunduma","Tanzania","tz",-9.3,32.7667],["Lubumbashi","DR Congo","cd",-11.6609,27.4794],
+    ["Kolwezi","DR Congo","cd",-10.7148,25.4731],["Lilongwe","Malawi","mw",-13.9626,33.7741],
+    ["Blantyre","Malawi","mw",-15.7861,35.0058],["Maputo","Mozambique","mz",-25.9692,32.5732],
+    ["Beira","Mozambique","mz",-19.8436,34.8389],["Tete","Mozambique","mz",-16.1564,33.5867]
+  ].map(function (p) { return { name: p[0] + ", " + p[1], short: p[0].toLowerCase(), cc: p[2], lat: p[3], lon: p[4] }; });
+
+  /* ---------- Truck presets: fuel use and toll class ---------- */
+  var TRUCKS = {
+    artic: { cls: "E", cons: 38 }, rigid: { cls: "D", cons: 28 },
+    light: { cls: "B", cons: 20 }, bus: { cls: "C", cons: 30 }, car: { cls: "A", cons: 10 }
+  };
+  var DEFAULTS = { truck: "artic", price: D.fuelPrice, cons: 38, speed: 60, round: false };
+
+  function $(id) { return document.getElementById(id); }
+  var fromIn = $("from"), toIn = $("to"), goBtn = $("go"), goTxt = $("goTxt"), errBox = $("err");
+
+  /* ---------- Settings (remembered on this phone) ---------- */
+  var settings = (function () {
+    var s = {}, k;
+    for (k in DEFAULTS) s[k] = DEFAULTS[k];
+    try {
+      var saved = JSON.parse(localStorage.getItem("dispatch_trip_settings") || "null");
+      if (saved) for (k in DEFAULTS) if (saved[k] !== undefined) s[k] = saved[k];
+    } catch (e) {}
+    s.price = D.fuelPrice; // always start from the current ERB price
+    return s;
+  })();
+  function saveSettings() { try { localStorage.setItem("dispatch_trip_settings", JSON.stringify(settings)); } catch (e) {} }
+  function num(v, fallback) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : fallback; }
+  function showSettings() {
+    $("truck").value = settings.truck; $("price").value = settings.price;
+    $("cons").value = settings.cons; $("speed").value = settings.speed; $("round").checked = !!settings.round;
+    $("sumTxt").textContent = "K" + settings.price + "/L \u00b7 " + settings.cons + " L/100 km";
+  }
+  function readSettings() {
+    settings.truck = $("truck").value;
+    settings.price = num($("price").value, D.fuelPrice);
+    settings.cons = num($("cons").value, TRUCKS[settings.truck].cons);
+    settings.speed = num($("speed").value, 60);
+    settings.round = $("round").checked;
+    $("sumTxt").textContent = "K" + settings.price + "/L \u00b7 " + settings.cons + " L/100 km";
+    saveSettings();
+  }
+  $("truck").addEventListener("change", function () {
+    $("cons").value = TRUCKS[$("truck").value].cons; readSettings(); render();
+  });
+  ["price", "cons", "speed", "round"].forEach(function (id) {
+    $(id).addEventListener("input", function () { readSettings(); render(); });
+    $(id).addEventListener("change", function () { readSettings(); render(); });
+  });
+  showSettings();
+
+  /* ---------- Map ---------- */
+  var narrow = window.innerWidth < 900;
+  var map = L.map("map", { zoomControl: false, scrollWheelZoom: false }).setView([-13.6, 27.9], narrow ? 5 : 6);
+  L.control.zoom({ position: "bottomleft" }).addTo(map);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    maxZoom: 18, subdomains: "abcd",
+    attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+  }).addTo(map);
+  var layer = L.layerGroup().addTo(map);
+  map.on("click", function () { map.scrollWheelZoom.enable(); });
+
+  function pinIcon(color) {
+    return L.divIcon({ className: "pin", iconSize: [30, 40], iconAnchor: [15, 38],
+      html: '<svg width="30" height="40" viewBox="0 0 30 40"><path d="M15 1C7.8 1 2 6.8 2 14c0 9.5 13 25 13 25s13-15.5 13-25C28 6.8 22.2 1 15 1z" fill="' + color + '"/><circle cx="15" cy="14" r="5" fill="#fff"/></svg>' });
+  }
+
+  /* ---------- Place pickers ---------- */
+  function setupField(boxId, input) {
+    var box = $(boxId), ul = box.querySelector(".list"), chev = box.querySelector(".chev");
+    function build(filter) {
+      var f = (filter || "").toLowerCase().trim();
+      ul.innerHTML = "";
+      PLACES.filter(function (p) { return !f || p.short.indexOf(f) === 0 || p.name.toLowerCase().indexOf(f) !== -1; })
+        .slice(0, 60).forEach(function (p) {
+          var li = document.createElement("li");
+          li.textContent = p.name;
+          li.addEventListener("mousedown", function (e) { e.preventDefault(); pick(p); });
+          li.addEventListener("touchend", function (e) { e.preventDefault(); pick(p); });
+          ul.appendChild(li);
+        });
+      ul.hidden = !ul.children.length;
+    }
+    function pick(p) {
+      input.value = p.name; input.dataset.lat = p.lat; input.dataset.lon = p.lon; input.dataset.cc = p.cc;
+      ul.hidden = true;
+    }
+    input.addEventListener("input", function () {
+      delete input.dataset.lat; delete input.dataset.lon; delete input.dataset.cc; build(input.value);
+    });
+    input.addEventListener("focus", function () { build(""); input.select(); });
+    input.addEventListener("blur", function () { setTimeout(function () { ul.hidden = true; }, 150); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { ul.hidden = true; goBtn.click(); }
+      if (e.key === "Escape") ul.hidden = true;
+    });
+    chev.addEventListener("click", function () { if (ul.hidden) { build(""); input.focus(); } else ul.hidden = true; });
+    return pick;
+  }
+  var pickFrom = setupField("fromBox", fromIn), pickTo = setupField("toBox", toIn);
+  function findPlace(name) { return PLACES.filter(function (p) { return p.name === name; })[0]; }
+  pickFrom(findPlace("Lusaka, Zambia")); pickTo(findPlace("Livingstone, Zambia"));
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+
+  $("locate").addEventListener("click", function () {
+    if (!navigator.geolocation) return showError("Your browser cannot share your location. Type the place instead.");
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      fromIn.value = "My location"; fromIn.dataset.lat = pos.coords.latitude; fromIn.dataset.lon = pos.coords.longitude;
+      delete fromIn.dataset.cc;
+      map.setView([pos.coords.latitude, pos.coords.longitude], 9);
+      hideError();
+    }, function () { showError("Could not get your location. Allow location access, or type the place instead."); },
+    { enableHighAccuracy: true, timeout: 12000 });
+  });
+
+  /* ---------- Errors ---------- */
+  function showError(m) { errBox.textContent = m; errBox.hidden = false; }
+  function hideError() { errBox.hidden = true; }
+
+  /* ---------- Find a place: list first, then free search ---------- */
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var lastSearch = 0;
+  async function resolvePlace(input) {
+    if (input.dataset.lat) return { name: input.value, lat: +input.dataset.lat, lon: +input.dataset.lon, cc: input.dataset.cc };
+    var q = input.value.trim();
+    if (!q) throw new Error("Please enter both a start and a destination.");
+    var hit = PLACES.filter(function (p) { return p.name.toLowerCase() === q.toLowerCase() || p.short === q.toLowerCase(); })[0];
+    if (hit) return { name: hit.name, lat: hit.lat, lon: hit.lon, cc: hit.cc };
+    var wait = 1100 - (Date.now() - lastSearch); if (wait > 0) await sleep(wait);
+    lastSearch = Date.now();
+    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1" +
+      "&countrycodes=zm,zw,bw,na,za,cd,mw,tz,mz,ao&q=" + encodeURIComponent(q);
+    var res = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (!res.ok) throw new Error("net");
+    var data = await res.json();
+    if (!data.length) throw new Error("Could not find \u201c" + q + "\u201d. Try adding the country, for example \u201cKabwe, Zambia\u201d.");
+    return { name: q, lat: +data[0].lat, lon: +data[0].lon, cc: data[0].address && data[0].address.country_code };
+  }
+
+  async function fetchRoute(a, b) {
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 25000);
+    try {
+      var url = "https://router.project-osrm.org/route/v1/driving/" + a.lon + "," + a.lat + ";" + b.lon + "," + b.lat +
+        "?overview=full&geometries=geojson";
+      var res = await fetch(url, { signal: ctl.signal });
+      if (!res.ok) throw new Error("net");
+      var data = await res.json();
+      if (data.code !== "Ok" || !data.routes || !data.routes.length) throw new Error("noroute");
+      return data.routes[0];
+    } finally { clearTimeout(timer); }
+  }
+
+  /* ---------- Show results ---------- */
+  var current = null; // { a, b, distKm, coords, tolls }
+
+  function render() {
+    if (!current) return;
+    var r = T.computeTrip({ distKm: current.distKm, tolls: current.tolls, settings: { cls: TRUCKS[settings.truck].cls,
+      cons: settings.cons, price: settings.price, speed: settings.speed, round: settings.round }, data: D });
+    $("dist").textContent = Math.round(r.distKm).toLocaleString("en-US") + " km";
+    $("fuel").textContent = "\u2248 " + Math.round(r.fuelL).toLocaleString("en-US") + " L";
+    $("fuelNote").textContent = "\u2248 " + T.fmtK(r.fuelCost) + " (at K" + settings.price + "/L)";
+    $("tollN").textContent = r.tollCount;
+    $("tollK").textContent = r.tollCount ? "\u2248 " + T.fmtK(r.tollTotal) : "K0";
+    $("time").textContent = "\u2248 " + T.fmtTime(r.minutes);
+    $("total").textContent = "\u2248 " + T.fmtK(r.totalCost);
+    $("totalBox").hidden = false;
+
+    var ul = $("tollList"); ul.innerHTML = "";
+    r.tollItems.forEach(function (t) {
+      var li = document.createElement("li"), left = document.createElement("div"), n = document.createElement("div"),
+          rd = document.createElement("div"), f = document.createElement("div");
+      n.className = "n"; n.textContent = t.name; rd.className = "r"; rd.textContent = t.road;
+      f.className = "f"; f.textContent = T.fmtK(t.fee) + (settings.round ? " \u00d7 2" : "");
+      left.appendChild(n); left.appendChild(rd); li.appendChild(left); li.appendChild(f); ul.appendChild(li);
+    });
+    if (!r.tollItems.length) {
+      var li0 = document.createElement("li"); li0.textContent = "No known toll gates on this route."; ul.appendChild(li0);
+    }
+    $("tollPanel").hidden = false;
+
+    var border = current.cross;
+    var wb = $("warnBorder");
+    wb.hidden = !border;
+    if (border) wb.textContent = "This trip leaves Zambia. Tolls, border fees and fuel prices outside Zambia are not included, so add them separately.";
+
+    var text = "Dispatch trip: " + current.a.name.replace(/, .*$/, "") + " to " + current.b.name.replace(/, .*$/, "") +
+      (settings.round ? " (return)" : "") + "\n" + Math.round(r.distKm) + " km, about " + T.fmtTime(r.minutes) +
+      "\nFuel about " + Math.round(r.fuelL) + " L (" + T.fmtK(r.fuelCost) + ")\nTolls: " + r.tollCount +
+      " (" + T.fmtK(r.tollTotal) + ")\nTotal about " + T.fmtK(r.totalCost);
+    var sh = $("share"); sh.href = "https://wa.me/?text=" + encodeURIComponent(text); sh.hidden = false;
+  }
+
+  function drawMap(a, b, coords, tolls) {
+    layer.clearLayers();
+    var latlngs = coords.map(function (c) { return [c[1], c[0]]; });
+    L.polyline(latlngs, { color: "#fff", weight: 10, opacity: 0.95, lineJoin: "round" }).addTo(layer);
+    L.polyline(latlngs, { color: "#3b78f2", weight: 5, opacity: 1, lineJoin: "round" }).addTo(layer);
+    function chipName(n) { return n.replace(/, .*$/, ""); }
+    L.marker([a.lat, a.lon], { icon: pinIcon("#27a35a") }).addTo(layer)
+      .bindTooltip(chipName(a.name), { permanent: true, direction: "right", offset: [12, -18], className: "chip" });
+    L.marker([b.lat, b.lon], { icon: pinIcon("#e5473f") }).addTo(layer)
+      .bindTooltip(chipName(b.name), { permanent: true, direction: "right", offset: [12, -18], className: "chip" });
+    tolls.forEach(function (t) {
+      var pt = [t.plaza.lat, t.plaza.lon];
+      L.marker(pt, { icon: L.divIcon({ className: "", html: '<div class="tollpin">T</div>', iconSize: [24, 24], iconAnchor: [12, 12] }) })
+        .addTo(layer).bindTooltip(t.plaza.name + " toll", { direction: "top", className: "chip" });
+    });
+    map.fitBounds(L.latLngBounds(latlngs), { padding: [50, 50] });
+  }
+
+  goBtn.addEventListener("click", async function () {
+    hideError(); goBtn.disabled = true; goTxt.textContent = "Calculating...";
+    try {
+      var a = await resolvePlace(fromIn), b = await resolvePlace(toIn);
+      var route = await fetchRoute(a, b);
+      var coords = route.geometry.coordinates;
+      var tolls = T.tollsOnRoute(coords, D.plazas);
+      var cross = (a.cc && a.cc !== "zm") || (b.cc && b.cc !== "zm") || T.leavesZambia(coords);
+      current = { a: a, b: b, distKm: route.distance / 1000, coords: coords, tolls: tolls, cross: cross };
+      drawMap(a, b, coords, tolls);
+      render();
+      if (window.innerWidth < 900) $("map").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (e) {
+      var m = e && e.message;
+      if (m === "net" || (e && e.name === "AbortError") || m === "Failed to fetch")
+        showError("Could not reach the map service. Check your internet and try again.");
+      else if (m === "noroute")
+        showError("No driving route was found between those two places. Check the spelling or pick from the list.");
+      else showError(m || "Something went wrong. Please try again.");
+    } finally { goBtn.disabled = false; goTxt.textContent = "Calculate Route"; }
+  });
+
+  /* ---------- Notes ---------- */
+  $("notes").textContent = "Fuel = distance \u00d7 fuel use \u00d7 diesel price (" + D.fuelNote + "; you can change both in the settings above). " +
+    "Tolls = " + D.tollNote + ", charged per passage for your truck type. Toll gate positions are approximate and the list covers " +
+    D.plazas.length + " of the 26 NRFA inland plazas, so confirm with the NRFA Toll Line (700) before you travel. " +
+    "Driving time uses your average speed. Routes come from OpenStreetMap data and can differ from the road you choose.";
+})();
+</script>
+</body>
+</html>

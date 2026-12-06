@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>News | Dispatch</title>
+<meta name="description" content="Trucking news for Zambia and the region: fuel prices, tolls, roads, borders and regulations.">
+<link rel="stylesheet" href="loads.css">
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}
+.chips button{background:#0e1b2e;color:#dbe4ee;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:9px 16px;font:inherit;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+.chips button.on{background:var(--gold);color:#172638;border-color:var(--gold)}
+.feed{display:grid;gap:18px;max-width:860px}
+.nw{border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(255,255,255,.04);padding:22px 22px 20px}
+.meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.cat{color:var(--gold);background:rgba(240,182,75,.1);border:1px solid rgba(240,182,75,.3);padding:5px 12px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+.when{color:var(--mut);font-size:13px}
+.nw h2{margin:0 0 8px;font-size:clamp(20px,3.4vw,26px);line-height:1.2;letter-spacing:-.4px}
+.nw p{margin:0;color:#c9d4e0;line-height:1.65;font-size:15px}
+.nw details{margin-top:12px}
+.nw summary{cursor:pointer;color:var(--gold);font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;list-style:none}
+.nw summary::-webkit-details-marker{display:none}
+.nw details[open] summary{margin-bottom:10px}
+.nw details p{color:#dbe4ee}
+.src{display:inline-block;margin-top:14px;color:#9fb0c3;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.src:hover{color:#fff}
+.note{max-width:860px;color:#6f8097;font-size:12px;line-height:1.6;margin-top:22px}
+.none{color:#8da0b6;padding:30px 0}
+.cov{display:block;width:100%;max-height:230px;object-fit:cover;border-radius:12px;margin-bottom:14px}
+</style></head>
+<body>
+<div class="bar"><div class="brand">DISPATCH<i>.</i></div><a class="back" href="index.html">&larr; Home</a></div>
+<div class="wrap"><span class="pill">News</span><h1>Trucking <span>news</span></h1><p class="sub">Fuel, tolls, roads, borders and rules that affect Zambian and regional transporters.</p>
+<div class="chips" id="chips" role="group" aria-label="Filter news"></div>
+<div class="feed" id="feed"></div>
+<p class="none" id="none" style="display:none">No news in this category yet.</p>
+<p class="note">Summaries are based on official statements. Always read the source before you act on a price, toll or rule, as these can change.</p></div>
+<footer>© 2026 DISPATCH. All rights reserved.</footer>
+<script src="news-data.js"></script>
+<script src="site-data.js"></script>
+<script>
+(window.dispatchLoad?dispatchLoad(["news"]):Promise.resolve()).then(function(){
+(function(){
+  var MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var items=(window.DISPATCH_NEWS||[]).slice().sort(function(a,b){return b.date.localeCompare(a.date)});
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function when(d){var m=/^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(d||"");return m?((m[3]?(+m[3])+" ":"")+MON[+m[2]-1]+" "+m[1]):esc(d)}
+  var feed=document.getElementById("feed"),chips=document.getElementById("chips"),none=document.getElementById("none"),cur="All";
+  var cats=["All"]; items.forEach(function(n){if(cats.indexOf(n.category)<0)cats.push(n.category)});
+  chips.innerHTML=cats.map(function(c){return '<button type="button" data-c="'+esc(c)+'" class="'+(c==="All"?"on":"")+'">'+esc(c)+'</button>'}).join("");
+  function draw(){
+    var list=items.filter(function(n){return cur==="All"||n.category===cur});
+    feed.innerHTML=list.map(function(n){
+      return '<article class="nw">'+(n.image&&/^https?:\/\//i.test(n.image)?'<img class="cov" src="'+esc(n.image)+'" alt="" loading="lazy">':'')+'<div class="meta"><span class="cat">'+esc(n.category)+'</span><span class="when">'+when(n.date)+'</span></div>'+
+        '<h2>'+esc(n.title)+'</h2><p>'+esc(n.summary)+'</p>'+
+        (n.body?'<details><summary>Read more</summary><p>'+esc(n.body)+'</p></details>':'')+
+        (n.source&&n.source.url?'<a class="src" href="'+esc(n.source.url)+'" target="_blank" rel="noopener">Source: '+esc(n.source.name||"link")+' &#8599;</a>':'')+'</article>';
+    }).join("");
+    none.style.display=list.length?"none":"block";
+  }
+  chips.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cur=b.getAttribute("data-c");[].forEach.call(chips.children,function(x){x.classList.toggle("on",x===b)});draw()});
+  if(!items.length){chips.style.display="none";none.textContent="No news posted yet. Check back soon.";none.style.display="block"} else draw();
+})();
+});
+</script>
+</body></html>
